@@ -6,7 +6,11 @@ export function proxy(request: NextRequest) {
   // Public paths — accessible without auth
   if (
     pathname.startsWith("/login") ||
-    pathname.startsWith("/api/auth")
+    pathname.startsWith("/api/auth") ||
+    // Vercel cron calls this with no login cookie. Without this exemption it
+    // was redirected to /login and never reached Supabase, so the keep-alive
+    // did nothing. The route checks CRON_SECRET itself.
+    pathname === "/api/ping"
   ) {
     return NextResponse.next();
   }

@@ -3,9 +3,10 @@
 ## Overview
 A room booking web app for New Life Evangelical Church (NLEC). Staff submit booking requests, admins approve/reject them. Built in Next.js, hosted on Vercel with Supabase PostgreSQL as the database.
 
-- **GitHub**: `https://github.com/nlec-it/nlec-booking-system`
+- **Repo (source of truth)**: NLEC Gitea `https://gitea.intranet.nlec.org.au/NLEC/nlec-booking-system` (LAN/VPN only)
+- **GitHub mirror**: `https://github.com/nlec-it/nlec-booking-system`, push-mirrored from Gitea so Vercel can deploy. Edit on Gitea, not GitHub.
 - **Production URL**: `https://booking.nlec.org.au`
-- **Working directory**: `/Users/fred/Claude/NLEC/booking-system/v5`
+- **Working directory**: `/Users/fred/Claude/NLEC/booking-system` (repo root; the old v1–v6 folders were removed 2026-12-26)
 - **CI/CD**: `main` branch → Vercel production, `develop` branch → Vercel preview (staging)
 
 ---
@@ -14,7 +15,8 @@ A room booking web app for New Life Evangelical Church (NLEC). Staff submit book
 
 | Service | Account | Notes |
 |---|---|---|
-| GitHub | `nlec-it` org | repo: nlec-it/nlec-booking-system |
+| Gitea | NLEC (`gitea.intranet.nlec.org.au`) | repo: NLEC/nlec-booking-system — PRs and code review happen here |
+| GitHub | `nlec-it` org | repo: nlec-it/nlec-booking-system — mirror only, feeds Vercel |
 | Vercel | `it@nlec.org.au` (NLEC IT team) | Hobby plan |
 | Supabase | `it@nlec.org.au` | 2 projects, free tier |
 | Cloudflare | NLEC account | DNS for booking.nlec.org.au |
@@ -60,9 +62,9 @@ terracotta:#C28064
 - **nlec-booking-staging** — used by Vercel Preview environment + local dev
 
 ### Local dev setup
-- `v5/.env.local` must point `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to the **staging** project
+- `.env.local` must point `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to the **staging** project
 - `NEXTAUTH_URL=http://localhost:3000`
-- Run: `cd /Users/fred/Claude/NLEC/booking-system/v5 && npm run dev`
+- Run: `cd /Users/fred/Claude/NLEC/booking-system && npm run dev`
 
 ### Day-to-day workflow
 ```
@@ -72,7 +74,7 @@ git checkout -b feature/name
 # make changes, test locally
 git add -p && git commit -m "description"
 git push -u origin feature/name
-# Open PR → develop on GitHub → test on staging preview URL
+# Open PR → develop on Gitea → merge → mirror pushes to GitHub → test on staging preview URL
 # When happy → PR develop → main → auto-deploys to production
 ```
 
@@ -138,7 +140,7 @@ Always one row (id=1).
 
 ## File Structure
 ```
-v5/
+booking-system/
 ├── app/
 │   ├── admin/
 │   │   ├── page.tsx              # Server page (passes role to AdminClient)
@@ -196,7 +198,10 @@ v5/
 RRULE strings built server-side from `freq` / `endType` / `count` / `until` params. Requires `timeZone` in GCal event start/end (from `config.json`, default `Australia/Melbourne`).
 
 ### Supabase Free Tier Keep-Alive
-`/api/ping` called daily by Vercel cron to prevent the production Supabase project from pausing.
+`/api/ping` called daily by Vercel cron to prevent the production Supabase project from pausing (free projects pause after 7 days without activity).
+- `proxy.ts` exempts `/api/ping` from the login redirect. Before this, the cron was sent to `/login` and never reached Supabase.
+- The route checks `Authorization: Bearer $CRON_SECRET` (Vercel sends it automatically when `CRON_SECRET` is set). If `CRON_SECRET` is unset the ping is open; it only reads one row.
+- Vercel cron only runs on Production, so the **staging** project is not kept alive by this.
 
 ---
 
@@ -236,6 +241,7 @@ Same variables, but Supabase credentials split by environment:
 - `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` → **Production** env = production Supabase project
 - `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` → **Preview** env = staging Supabase project
 - `NEXTAUTH_URL` → `https://booking.nlec.org.au` (Production)
+- `CRON_SECRET` → random string, 16+ chars (Production) — protects `/api/ping`
 - All other vars → same for both environments
 
 ---
@@ -258,4 +264,4 @@ Same variables, but Supabase credentials split by environment:
 - `.env.local` and `data/` are gitignored — never commit
 - DST-safe date comparison: use `getFullYear()/getMonth()/getDate()` local methods on Date objects
 - Pending events filter in `ResourceScheduler.tsx` uses local date methods — intentional for timezone correctness
-- GitHub repo is under `nlec-it` org, NOT the personal `fredli26` account
+- Source repo is NLEC Gitea `NLEC/nlec-booking-system`; GitHub `nlec-it` org (NOT the personal `fredli26` account) is only a push mirror for Vercel
