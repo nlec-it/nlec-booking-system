@@ -1,5 +1,6 @@
 import { google } from "googleapis";
 import { NextResponse } from "next/server";
+import { hasRole } from "@/lib/role";
 
 // Palette to assign colours to calendars that don't have one set
 const FALLBACK_COLORS = [
@@ -95,6 +96,9 @@ export async function GET(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!(await hasRole("admin"))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   try {
     const { searchParams } = new URL(request.url);
     const calendarId = searchParams.get("calendarId");
@@ -129,6 +133,9 @@ function buildRRule(r: { freq: string; endType: string; count?: number; until?: 
 }
 
 export async function POST(request: Request) {
+  if (!(await hasRole("admin"))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   try {
     const body = await request.json();
     const { calendarId, title, start, end, description, recurrence, timezone } = body;

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ROLE_COOKIE, verifyRole } from "@/lib/role";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -15,8 +16,8 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const role = request.cookies.get("nlec_role")?.value;
-  if (!role || !["admin", "viewer", "guest"].includes(role)) {
+  // Signed cookie only: a hand-made or expired value is treated as not logged in.
+  if (!verifyRole(request.cookies.get(ROLE_COOKIE)?.value)) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
