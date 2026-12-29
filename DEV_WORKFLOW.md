@@ -8,7 +8,7 @@ Feature branch → staging → production
 *Always pull latest first*
 
 ```bash
-cd /Users/fred/Claude/NLEC/booking-system/v5
+cd /Users/fred/Claude/NLEC/booking-system
 git checkout develop
 git pull
 ```
@@ -46,13 +46,13 @@ git push -u origin feature/your-name
 
 ---
 
-## 5. Open PR → develop on GitHub
+## 5. Open PR → develop on Gitea
 *Triggers staging deploy*
 
-On `github.com/nlec-it/nlec-booking-system`:
+On `gitea.intranet.nlec.org.au/NLEC/nlec-booking-system` (LAN/VPN):
 New pull request: `feature/your-name` → `develop`
 
-Vercel builds a **preview URL** automatically — link appears in the PR within ~1 min.
+Pushing the branch to Gitea mirrors it to GitHub, and Vercel builds a **preview URL** for it. Vercel can't comment on Gitea PRs, so find the link in the Vercel dashboard → Deployments.
 
 ---
 
@@ -67,7 +67,7 @@ Test your changes. If something's wrong, fix locally → commit → push → pre
 ## 7. Merge develop → main
 *Deploys to production*
 
-On GitHub: New pull request: `develop` → `main`, then merge when ready.
+On Gitea: New pull request: `develop` → `main`, then merge when ready. Gitea push-mirrors to GitHub, which triggers the Vercel deploy.
 
 → `booking.nlec.org.au` · Production Supabase
 
@@ -77,9 +77,9 @@ On GitHub: New pull request: `develop` → `main`, then merge when ready.
 
 | | |
 |---|---|
-| Repo | `github.com/nlec-it/nlec-booking-system` |
+| Repo | `gitea.intranet.nlec.org.au/NLEC/nlec-booking-system` (mirrored to `github.com/nlec-it/nlec-booking-system`) |
 | Production URL | `booking.nlec.org.au` |
-| Working directory | `…/booking-system/v5/` |
+| Working directory | `…/booking-system/` |
 | Staging DB | `nlec-booking-staging` (Supabase) |
 | `develop` branch | → Vercel preview (staging) |
 | `main` branch | → Vercel production |
