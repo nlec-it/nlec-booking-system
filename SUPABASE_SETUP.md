@@ -1,67 +1,47 @@
 # Supabase Setup
 
-Run this SQL in your Supabase project: **Dashboard → SQL Editor → New query**
+Two Supabase projects (free tier, region **ap-southeast-2 / Sydney**):
 
-```sql
--- 1. Bookings (replaces pending-bookings.json + archived-bookings.json)
-CREATE TABLE bookings (
-  id TEXT PRIMARY KEY,
-  status TEXT NOT NULL DEFAULT 'pending',
-  submitted_at TIMESTAMPTZ NOT NULL,
-  room TEXT,
-  calendar_id TEXT,
-  title TEXT,
-  description TEXT,
-  start_time TIMESTAMPTZ,
-  end_time TIMESTAMPTZ,
-  guest_name TEXT,
-  guest_email TEXT,
-  guest_phone TEXT,
-  approved_at TIMESTAMPTZ,
-  google_event_id TEXT,
-  rejected_at TIMESTAMPTZ,
-  reject_reason TEXT,
-  archived_at TIMESTAMPTZ
-);
+| Project | Used by |
+|---|---|
+| `nlec-booking-production` | Vercel **Production** (`main`, booking.nlec.org.au) |
+| `nlec-booking-staging` | Vercel **Preview** (`develop`) and local dev (`.env.local`) |
 
--- 2. Admins (replaces admin.json)
-CREATE TABLE admins (
-  email TEXT PRIMARY KEY,
-  added_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+> Free projects **pause after 7 days without activity** and can only be restored for 90 days. The old staging project was lost this way in 2026. Both projects must be on the NAS keep-alive (below).
 
--- 3. Access codes (replaces access-codes.json) — always one row
-CREATE TABLE access_codes (
-  id INT PRIMARY KEY DEFAULT 1,
-  guest_code TEXT NOT NULL DEFAULT 'guest',
-  viewer_code TEXT NOT NULL DEFAULT 'viewer'
-);
+## Create a project
 
--- Seed initial data
-INSERT INTO access_codes (id, guest_code, viewer_code) VALUES (1, 'guest', 'viewer');
+1. Supabase dashboard → **New project** → name as above, region **Sydney**, free plan. Save the database password in the password manager.
+2. **SQL Editor → New query**, paste the whole of [`supabase/schema.sql`](supabase/schema.sql), **Run**. It creates the tables, turns on Row Level Security and adds starting access codes and admins.
+3. Change the starting access codes after the first admin login (**Admin Panel → Access Codes**). Use different codes from production.
 
-INSERT INTO admins (email, added_at) VALUES
-  ('fred.li@nlec.org.au', NOW()),
-  ('fanny.liu@nlec.org.au', NOW()),
-  ('tenie.leung@nlec.org.au', NOW());
+## Credentials
+
+**Project Settings → API Keys:**
+
+| Value | Goes to | Notes |
+|---|---|---|
+| Project URL | `SUPABASE_URL` | `https://<ref>.supabase.co` |
+| `service_role` / secret key | `SUPABASE_SERVICE_ROLE_KEY` | Server-side only. Bypasses RLS. Never in the browser, the NAS or chat. |
+| `anon` / publishable key | NAS keep-alive config only | The app doesn't use it. RLS blocks it from all data. |
+
+Put them in:
+- **Staging:** `.env.local` (local dev) and Vercel → Settings → Environment Variables → **Preview**.
+- **Production:** Vercel → **Production** only.
+
+Then redeploy the matching Vercel deployment so it picks up the new values.
+
+## Test data (staging only)
+
+[`scripts/seed-test-data.mjs`](scripts/seed-test-data.mjs) adds four made-up bookings (pending, approved, rejected) using the rooms in `CALENDAR_IDS`. It reads `.env.local` and refuses to run unless you confirm the host:
+
+```bash
+# macOS, from the repo root
+CONFIRM_HOST=<staging-ref>.supabase.co node scripts/seed-test-data.mjs
 ```
 
-## Get your Supabase credentials
+## Keep-alive (NAS)
 
-1. Go to your Supabase project → **Settings → API**
-2. Copy:
-   - **Project URL** → `SUPABASE_URL`
-   - **service_role** secret → `SUPABASE_SERVICE_ROLE_KEY` (under "Project API keys")
+[`scripts/supabase-keepalive.sh`](scripts/supabase-keepalive.sh) runs daily on the NLEC NAS and pings both projects. Setup is in the script header. Its config holds the anon keys and stays on the NAS (`scripts/supabase-keepalive.conf` is gitignored).
 
-> ⚠️ Use the **service_role** key (not the anon key) — it bypasses Row Level Security for server-side routes.
-
-## Add to .env.local
-
-```
-SUPABASE_URL=https://<your-project-ref>.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
-```
-
-## Add to Vercel
-
-Go to your Vercel project → **Settings → Environment Variables** and add the same two variables, plus all others from your `.env.local`.
+The Vercel cron (`/api/ping`, daily) also pings production as a second line.
