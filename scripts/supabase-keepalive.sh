@@ -4,7 +4,7 @@
 #
 # Runs on the NLEC NAS as 'automation', daily, from DSM Task Scheduler ("Supabase keep-alive").
 # Free Supabase projects pause after 7 days without activity and can only be restored for
-# 90 days; that is how the old staging database was lost in 2026. The Vercel cron only
+# 90 days; staging sat paused (and out of DNS) for months in 2026. The Vercel cron only
 # covers production, so this pings BOTH projects straight from the NAS.
 #
 # Each ping is a tiny read through Supabase's REST API with the project's anon/publishable
@@ -47,7 +47,7 @@ while IFS='|' read -r name url key; do
   if [ "$code" = "200" ]; then
     log "$name: ok"
   else
-    # 540 = project paused (restore it in the dashboard); 401 = wrong key; curl-error/000 = gone or no network
+    # 540 = project paused; curl-error = paused (out of DNS), deleted or no network; 401 = wrong key
     log "$name: FAILED (HTTP $code)"
     failed+=("$name ($code)")
   fi

@@ -7,7 +7,7 @@ Two Supabase projects (free tier, region **ap-southeast-2 / Sydney**):
 | `nlec-booking-production` | Vercel **Production** (`main`, booking.nlec.org.au) |
 | `nlec-booking-staging` | Vercel **Preview** (`develop`) and local dev (`.env.local`) |
 
-> Free projects **pause after 7 days without activity** and can only be restored for 90 days. The old staging project was lost this way in 2026. Both projects must be on the NAS keep-alive (below).
+> Free projects **pause after 7 days without activity** and can only be restored for 90 days. A paused project also drops out of DNS, so the app fails with `fetch failed` / `Could not resolve host` (staging sat paused like this for months in 2026). Both projects must be on the NAS keep-alive (below).
 
 ## Create a project
 
