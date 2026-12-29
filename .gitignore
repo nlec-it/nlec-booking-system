@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local booking requests (contains personal info)
 /data
+
+# Real keep-alive config holds Supabase keys; only the .example is committed
+scripts/supabase-keepalive.conf
