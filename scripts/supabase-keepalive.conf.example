@@ -1,0 +1,9 @@
+# Copy to supabase-keepalive.conf on the NAS (next to the script) and chmod 600.
+# Use each project's anon / publishable key (Supabase -> Project Settings -> API Keys),
+# NOT the service_role / secret key. Never commit the real .conf.
+PROJECTS="
+production|https://<production-ref>.supabase.co|<production anon or publishable key>
+staging|https://<staging-ref>.supabase.co|<staging anon or publishable key>
+"
+# Optional: Uptime Kuma push monitor URL, without ?status=...
+KUMA_PUSH=""

@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
+import { hasRole } from "@/lib/role";
 import { supabase } from "@/lib/supabase";
 
 async function requireAdmin() {
-  const jar = await cookies();
-  return jar.get("nlec_role")?.value === "admin";
+  return hasRole("admin");
 }
 
 function mapRow(r: { email: string; added_at: string; receives_confirmation_email: boolean | null; receives_booking_request_email: boolean | null }) {

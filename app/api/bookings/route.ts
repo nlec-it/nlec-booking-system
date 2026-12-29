@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { hasRole } from "@/lib/role";
 import { google } from "googleapis";
 import nodemailer from "nodemailer";
 import fs from "fs";
@@ -140,6 +141,9 @@ function buildRRule(r: { freq: string; endType: string; count?: number; until?: 
 }
 
 export async function POST(request: Request) {
+  if (!(await hasRole("admin", "guest"))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const body = await request.json();
   const { booking, guest } = body;
 
@@ -201,6 +205,9 @@ export async function GET() {
 }
 
 export async function DELETE(request: Request) {
+  if (!(await hasRole("admin"))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
@@ -226,6 +233,9 @@ export async function DELETE(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  if (!(await hasRole("admin"))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const { id, action, reason, override, recurrence } = await request.json() as {
     id: string;
     action: "approve" | "reject";

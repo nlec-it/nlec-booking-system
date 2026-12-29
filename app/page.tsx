@@ -1,9 +1,7 @@
-import { cookies } from "next/headers";
+import { getRole } from "@/lib/role";
 import ClientWrapper from "./components/ClientWrapper";
 
 export default async function Home() {
-  const cookieStore = await cookies();
-  const roleCookie = cookieStore.get("nlec_role")?.value;
-  const role = (roleCookie ?? "viewer") as "admin" | "viewer" | "guest";
+  const role = (await getRole()) ?? "viewer";
   return <ClientWrapper role={role} isAuthenticated={true} />;
 }

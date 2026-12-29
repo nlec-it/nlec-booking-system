@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { ROLE_COOKIE, ROLE_TTL_SECONDS, signRole, type Role } from "@/lib/role";
 
 export async function POST(request: Request) {
   const { password } = await request.json();
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
   const guestCode = data?.guest_code ?? "guest";
   const viewerCode = data?.viewer_code ?? "viewer";
 
-  let role: string | null = null;
+  let role: Role | null = null;
   if (password === viewerCode) role = "viewer";
   else if (password === guestCode) role = "guest";
 
@@ -22,11 +23,11 @@ export async function POST(request: Request) {
   }
 
   const response = NextResponse.json({ role });
-  response.cookies.set("nlec_role", role, {
-    httpOnly: true, sameSite: "strict", path: "/", maxAge: 60 * 60 * 8,
+  response.cookies.set(ROLE_COOKIE, signRole(role), {
+    httpOnly: true, sameSite: "strict", path: "/", maxAge: ROLE_TTL_SECONDS,
   });
   response.cookies.set("nlec_role_pub", role, {
-    httpOnly: false, sameSite: "strict", path: "/", maxAge: 60 * 60 * 8,
+    httpOnly: false, sameSite: "strict", path: "/", maxAge: ROLE_TTL_SECONDS,
   });
   return response;
 }
