@@ -4,7 +4,7 @@ This guide is for NLEC staff who approve room requests and manage the booking sy
 
 ## Step 1: Sign in as an admin
 
-For the full first-time steps, including Microsoft Authenticator, see [Signing in for the first time](/help/sign-in).
+For the full first-time steps, including Microsoft Authenticator, see [Signing in for the first time](/help/sign-in). You can always find this guide again under **Admin Panel → Admin guide**.
 
 1. Go to [booking.nlec.org.au](https://booking.nlec.org.au) and press **Sign in with NLEC Email**.
 2. Sign in with your @nlec.org.au Microsoft account.

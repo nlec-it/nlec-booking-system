@@ -22,8 +22,7 @@ This page walks you through your first sign-in to the NLEC Room Booking System. 
 **Good to know**
 
 - Microsoft asks for your password every time you sign in to the booking system. That's on purpose, so nobody can use your account on a shared computer.
-- After your first sign-in, opening the booking system may take you straight to the Microsoft sign-in page.
-- If you're an admin, you also see an **Admin Panel** button at the top right. If you should be an admin but don't see it, ask another admin to add you (see the [admin guide](/help/admin)).
+- If you're an admin, you also see an **Admin Panel** button at the top right. If you should be an admin but don't see it, ask another admin to add you. Admins find their own guide under **Admin Panel → Admin guide**.
 
 ## Option B: Sign in with an access code
 

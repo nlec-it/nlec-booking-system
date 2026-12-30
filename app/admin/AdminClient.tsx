@@ -410,6 +410,13 @@ export default function AdminClient() {
             Access Codes
           </button>
           <Link
+            href="/admin/help"
+            className="text-xs px-3 py-1.5 rounded font-medium transition-opacity hover:opacity-80"
+            style={{ background: "rgba(255,255,255,0.15)", color: "white" }}
+          >
+            Admin guide
+          </Link>
+          <Link
             href="/"
             className="text-xs px-3 py-1.5 rounded font-medium transition-opacity hover:opacity-80"
             style={{ background: "rgba(255,255,255,0.15)", color: "white" }}
