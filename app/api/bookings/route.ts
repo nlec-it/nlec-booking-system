@@ -140,6 +140,67 @@ function buildRRule(r: { freq: string; endType: string; count?: number; until?: 
   return rule;
 }
 
+// The requester's name, title and the admin's reason are free text that end up
+// in an HTML email, so escape them.
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+async function sendGuestRejectedEmail(
+  entry: {
+    booking: { title: string; room: string; start: string; end: string };
+    guest: { name: string; email: string };
+  },
+  reason?: string,
+) {
+  // Admins who receive confirmation copies also get rejection copies, so they
+  // see every outcome sent to requesters.
+  const bcc = await getAdminBcc("receives_confirmation_email");
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+  const smtpHost = process.env.SMTP_HOST ?? "smtp.gmail.com";
+  const smtpPort = parseInt(process.env.SMTP_PORT ?? "587");
+  if (!smtpUser || !smtpPass || !entry.guest.email) return;
+
+  const transporter = nodemailer.createTransport({
+    host: smtpHost, port: smtpPort, secure: smtpPort === 465,
+    auth: { user: smtpUser, pass: smtpPass },
+  });
+
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleString("en-AU", {
+      timeZone: readConfig().timezone ?? "Australia/Melbourne",
+      weekday: "short", day: "numeric", month: "short", year: "numeric",
+      hour: "numeric", minute: "2-digit", hour12: true,
+    });
+
+  const e = escapeHtml;
+  const html = `
+    <h2 style="color:#088a97">Booking Request Not Approved</h2>
+    <p style="font-family:sans-serif;font-size:14px">Hi ${e(entry.guest.name)},</p>
+    <p style="font-family:sans-serif;font-size:14px">Unfortunately, your booking request below could not be approved, and the room has not been booked.</p>
+    <table style="border-collapse:collapse;font-family:sans-serif;font-size:14px;margin-top:16px">
+      <tr><td style="padding:4px 12px 4px 0;color:#768081">Room</td><td><strong>${e(entry.booking.room)}</strong></td></tr>
+      <tr><td style="padding:4px 12px 4px 0;color:#768081">Title</td><td>${e(entry.booking.title)}</td></tr>
+      <tr><td style="padding:4px 12px 4px 0;color:#768081">Start</td><td>${fmt(entry.booking.start)}</td></tr>
+      <tr><td style="padding:4px 12px 4px 0;color:#768081">End</td><td>${fmt(entry.booking.end)}</td></tr>
+      ${reason ? `<tr><td style="padding:4px 12px 4px 0;color:#768081">Reason</td><td>${e(reason)}</td></tr>` : ""}
+    </table>
+    <p style="font-family:sans-serif;font-size:14px;margin-top:16px">You're welcome to submit a new request for another time or room at <a href="https://booking.nlec.org.au">booking.nlec.org.au</a>. If you have any questions, please contact the NLEC office.</p>
+    <p style="color:#768081;font-size:12px;margin-top:24px">NLEC Room Booking System</p>
+  `;
+
+  await transporter.sendMail({
+    from: `"NLEC Booking" <${smtpUser}>`,
+    to: entry.guest.email,
+    cc: smtpUser,
+    bcc: bcc || undefined,
+    subject: `Booking Request Not Approved: ${entry.booking.room} — ${entry.booking.title}`,
+    html,
+  });
+}
+
 export async function POST(request: Request) {
   if (!(await hasRole("admin", "guest"))) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -302,11 +363,21 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: message }, { status: 500 });
     }
   } else {
-    await supabase.from("bookings").update({
+    const { error } = await supabase.from("bookings").update({
       status: "rejected",
       rejected_at: new Date().toISOString(),
       reject_reason: reason ?? "",
     }).eq("id", id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    // Only email when a pending request is rejected, so re-rejecting a record
+    // never sends the requester a second email. Awaited (unlike the other
+    // emails) so Vercel can't freeze the function before the email is sent;
+    // a failed email is logged but doesn't undo the rejection.
+    if (row.status === "pending") {
+      await sendGuestRejectedEmail(entry, reason?.trim() || undefined)
+        .catch((e) => console.error("Guest rejection email failed:", e));
+    }
   }
 
   return NextResponse.json({ ok: true });

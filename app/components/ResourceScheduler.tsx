@@ -1357,7 +1357,7 @@ export default function ResourceScheduler({ role, isAuthenticated }: { role: "ad
                     {pendingAction === "reject" && (
                       <input autoFocus type="text" value={pendingActionReason}
                         onChange={(e) => setPendingActionReason(e.target.value)}
-                        placeholder="Reason for rejection (optional)"
+                        placeholder="Reason (optional, included in the email to the requester)"
                         className="w-full border rounded-lg px-3 py-2 text-sm outline-none mb-3"
                         style={{ borderColor: "#fca5a5", fontFamily: "inherit" }}
                         onKeyDown={(e) => e.key === "Enter" && submitPendingAction()} />

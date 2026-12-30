@@ -50,7 +50,7 @@ You can't select a time in the past, or one that overlaps another booking or req
 - You'll get an email straight away saying your request was received. Your request also appears on the schedule as an amber ⏳ block.
 - The NLEC office reviews it. They may adjust the title or time before approving.
 - **Approved:** you'll get a confirmation email, and the booking appears on the schedule as a confirmed booking.
-- **Not approved:** the office will contact you. No automatic email is sent.
+- **Not approved:** you'll get an email letting you know, with the reason if one was given. You're welcome to request another time or room.
 
 > **Your room is only booked once you receive the approval email.** A request on its own doesn't reserve the room.
 
