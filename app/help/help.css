@@ -1,0 +1,19 @@
+/* Typography for the rendered Markdown guides (no Tailwind typography plugin in this project). */
+.help-content { color: #1f2a37; font-size: 15px; line-height: 1.65; }
+.help-content h1 { color: #003462; font-size: 1.6rem; font-weight: 700; line-height: 1.25; margin: 0 0 0.75rem; }
+.help-content h2 { color: #003462; font-size: 1.2rem; font-weight: 700; margin: 2rem 0 0.6rem; padding-top: 1.25rem; border-top: 1px solid #e5eded; }
+.help-content h3 { color: #088a97; font-size: 1rem; font-weight: 700; margin: 1.25rem 0 0.4rem; }
+.help-content p { margin: 0.6rem 0; }
+.help-content ul, .help-content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+.help-content ul { list-style: disc; }
+.help-content ol { list-style: decimal; }
+.help-content li { margin: 0.3rem 0; }
+.help-content li > ul { margin: 0.2rem 0; }
+.help-content strong { color: #003462; font-weight: 600; }
+.help-content a { color: #088a97; text-decoration: underline; text-underline-offset: 2px; }
+.help-content blockquote { margin: 1rem 0; padding: 0.75rem 1rem; background: #fff8e6; border-left: 4px solid #f59e0b; border-radius: 6px; }
+.help-content blockquote p { margin: 0; }
+.help-content table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 14px; display: block; overflow-x: auto; }
+.help-content th, .help-content td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid #e5eded; vertical-align: top; }
+.help-content th { background: #e8f7f6; color: #003462; font-weight: 600; }
+.help-content img { max-width: 100%; height: auto; border: 1px solid #e5eded; border-radius: 8px; margin: 0.5rem 0; }

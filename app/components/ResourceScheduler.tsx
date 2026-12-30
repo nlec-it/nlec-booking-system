@@ -652,6 +652,13 @@ export default function ResourceScheduler({ role, isAuthenticated }: { role: "ad
                 )}
               </Link>
             )}
+            <Link
+              href="/help"
+              className="text-xs px-3 py-1 rounded font-medium transition-opacity hover:opacity-80"
+              style={{ background: "rgba(255,255,255,0.15)", color: "white" }}
+            >
+              Help
+            </Link>
             {/* Sign in / Sign out — rightmost */}
             {isAuthenticated ? (
               <button
