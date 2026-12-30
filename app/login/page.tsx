@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 
@@ -17,18 +17,10 @@ export default function LoginPage() {
   const [ssoError, setSsoError] = useState("");
   const [ssoLocked, setSsoLocked] = useState(false);
 
-  // If user previously signed in via SSO, auto-trigger SSO immediately
-  useEffect(() => {
-    const hasSso = document.cookie.split("; ").some((c) => c.startsWith("nlec_sso_email="));
-    if (hasSso) {
-      setSsoLocked(true);
-      setSsoLoading(true);
-      signIn("microsoft-entra-id", { callbackUrl: "/api/auth/sso-bridge" }, { prompt: "login" }).catch(() => {
-        setSsoError("Sign in failed. Please try again.");
-        setSsoLoading(false);
-      });
-    }
-  }, []);
+  // Returning SSO users used to be sent straight to Microsoft from here. That hid
+  // the login page (and its help links) and any sign-in error, and in dev the
+  // effect fired twice, so two sign-ins raced and the first failed its check.
+  // People now always press "Sign in with NLEC Email" themselves.
 
   const handleSsoLogin = async () => {
     setSsoLoading(true);
