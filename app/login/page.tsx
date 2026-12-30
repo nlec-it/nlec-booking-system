@@ -205,7 +205,11 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <p className="mt-6 text-xs" style={{ color: "#768081" }}>
+      <a href="/help" className="mt-6 text-sm font-medium underline underline-offset-2 transition-opacity hover:opacity-70" style={{ color: "#088a97" }}>
+        How to use the booking system
+      </a>
+
+      <p className="mt-3 text-xs" style={{ color: "#768081" }}>
         New Life Evangelical Church © {new Date().getFullYear()}
       </p>
     </div>
