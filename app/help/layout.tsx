@@ -18,6 +18,9 @@ export default function HelpLayout({ children }: { children: React.ReactNode }) 
             <span className="text-white text-sm font-semibold">Help</span>
           </Link>
           <nav className="flex items-center gap-2 text-xs font-medium">
+            <Link href="/help/sign-in" className="px-3 py-1 rounded text-white hover:opacity-80" style={{ background: "rgba(255,255,255,0.15)" }}>
+              First sign-in
+            </Link>
             <Link href="/help" className="px-3 py-1 rounded text-white hover:opacity-80" style={{ background: "rgba(255,255,255,0.15)" }}>
               Booking guide
             </Link>

@@ -205,9 +205,14 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <a href="/help" className="mt-6 text-sm font-medium underline underline-offset-2 transition-opacity hover:opacity-70" style={{ color: "#088a97" }}>
-        How to use the booking system
-      </a>
+      <div className="mt-6 flex flex-col items-center gap-2 text-sm font-medium">
+        <a href="/help/sign-in" className="underline underline-offset-2 transition-opacity hover:opacity-70" style={{ color: "#088a97" }}>
+          First time signing in?
+        </a>
+        <a href="/help" className="underline underline-offset-2 transition-opacity hover:opacity-70" style={{ color: "#088a97" }}>
+          How to use the booking system
+        </a>
+      </div>
 
       <p className="mt-3 text-xs" style={{ color: "#768081" }}>
         New Life Evangelical Church © {new Date().getFullYear()}

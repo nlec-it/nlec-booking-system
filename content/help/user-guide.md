@@ -16,6 +16,8 @@ Ask the NLEC office for the current access code if you don't have one.
 
 ## Step 1: Sign in
 
+First time? See [Signing in for the first time](/help/sign-in) for the full steps, including Microsoft sign-in and what to do if something goes wrong.
+
 1. Go to [booking.nlec.org.au](https://booking.nlec.org.au).
 2. Choose how to sign in:
    - **Sign in with NLEC Email** if you have an @nlec.org.au account. You'll sign in with Microsoft and come straight back.
