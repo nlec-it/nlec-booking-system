@@ -11,7 +11,10 @@ export function proxy(request: NextRequest) {
     // Vercel cron calls this with no login cookie. Without this exemption it
     // was redirected to /login and never reached Supabase, so the keep-alive
     // did nothing. The route checks CRON_SECRET itself.
-    pathname === "/api/ping"
+    pathname === "/api/ping" ||
+    // Help guides are public so people can read them before signing in.
+    pathname === "/help" ||
+    pathname.startsWith("/help/")
   ) {
     return NextResponse.next();
   }
