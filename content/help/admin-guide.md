@@ -47,10 +47,10 @@ The event is added to Google Calendar and the requester gets a confirmation emai
 
 ### Reject
 
-1. Press **Reject** and enter a reason if you want to keep a note.
+1. Press **Reject** and, if you like, enter a reason. The reason is included in the email to the requester, so write it for them to read.
 2. Press **Confirm Reject**.
 
-> **The requester isn't emailed when you reject a request.** Contact them yourself to let them know and suggest another time or room.
+The requester gets an email saying the request wasn't approved, with your reason if you gave one, and an invitation to request another time or room. Admins with **Confirmation emails** turned on get a copy.
 
 ### Tidy up old records
 
@@ -66,7 +66,7 @@ Go to **Admin Panel → Accounts**.
 - **Remove an admin:** press **Remove** next to their email. If they're signed in, they keep admin access until they sign out or their session ends (at most 8 hours).
 - **Email copies:** each admin has two ticks:
   - **Request emails**: a copy of every new booking request.
-  - **Confirmation emails**: a copy of every approval email.
+  - **Confirmation emails**: a copy of every approval and rejection email.
 
 ## Step 6: Change access codes
 
